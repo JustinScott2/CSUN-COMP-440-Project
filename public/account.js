@@ -58,6 +58,33 @@ class account {
             return "Account created successfully";
         }
     }
+    
+    static findUsersPostedTwice(Username, CatX, CatY, DatePosted) {
+        // advanced query 2
+        // find users who posted at least two different items on the same day
+        // one item must belong to category X, and the other must belong to category Y
+        // two categories will be entered by the user
+        const selectStmt = window.db.prepare(
+            'SELECT * FROM Users WHERE username IN (SELECT * FROM Products GROUP BY seller HAVING COUNT(datePosted)>=2)' //TODO: disjoint group check?
+        );
+        selectStmt.bind([DatePosted]);
+        const users = selectStmt.step();
+        selectStmt.free();
+    }
+
+    static findAllReviewers(Rating) {
+        // advanced query 5
+        // Display all users who have submitted one or more reviews, and every review they have written is rated poor
+        const selectStmt = window.db.prepare(
+            'SELECT * FROM Users WHERE username IN (SELECT COUNT())'
+        );
+    }
+
+    static findNoNegativeReviews() {
+        // advanced query 6
+        // find all users whose posted items have never received a Poor review.
+        // Items with no reviews should also satisfy this condition
+    }
 }
 window.account = account;
 globalThis.account = account;

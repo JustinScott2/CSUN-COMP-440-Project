@@ -210,6 +210,44 @@ class items {
         return categories;
     }
 
+    static findHighestPriceByCategory(category) {
+        // advanced query 1
+        // display the most expensive item(s) in each category
+        // if multiple items have the same highest price, display all of them
+        const selectStmt = window.db.prepare(
+            `SELECT itemID, MAX(price) FROM Products WHERE itemID IN (SELECT itemID FROM CategoryRelations WHERE categoryName = ?)`
+        );
+        selectStmt.bind([category]);
+        const products = [];
+        while (selectStmt.step()) {
+            products.push(selectStmt.getAsObject());
+        }
+        selectStmt.free();
+        return products;
+    }
+
+    static findAllUserItems(Username,Rating) {
+        // advaned query 3
+        // Display all items posted by a specific user that satisfy the following conditions
+        // The item has received at least one review
+        // Every review for that item is either Excellent or Good
+        const selectStmt = window.db.prepare(
+            'SELECT * FROM Products
+             WHERE (username = ?) AND (rating >= ?)'
+        );
+        selectStmt.bind([Username,Rating]);
+    }
+    
+    static findUserMostListings(date) {
+        //TODO: function stuff
+        // advanced query 4
+        // Given a date entered by the user, display the user(s) who posted the largest number of items on that date.
+        // display all users if there is a tie
+        const selectStmt = window.db.prepare(
+            'SELECT MAX(y.num) FROM (SELECT COUNT(*) as num FROM Products WHERE datePosted = ?) y'
+        )
+    }
+
     //#endregion 
 }
 window.items = items;

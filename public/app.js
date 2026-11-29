@@ -501,7 +501,7 @@ function Form() {
 
                 <button style={styles.playButton} onClick={() => {setActiveIndex(State.listItem)}}>List New Item</button>
                 <button style={styles.playButton} onClick={() => {setActiveIndex(State.reviewItem)}}>Review an Item</button>
-                <button style={styles.playButton} onClick={() => {setActiveIndex(State.viewitems)}}>Browse Items</button>
+                <button style={styles.playButton} onClick={() => {setActiveIndex(State.viewItems)}}>Browse Items</button>
 
             </section>
         );
