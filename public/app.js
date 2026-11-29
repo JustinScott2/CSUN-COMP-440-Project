@@ -1,4 +1,4 @@
-//errorText holds a string that diplayed when a failed screen transition happens 
+//Text Lines that need to be remembered across states
 let errorText = "Error: no matching state";
 
 //userInput is an object that holds the user input for later use
@@ -202,20 +202,24 @@ const styles = {
 const State = {
     menu: 0,
     login: 1,
-    validLogin: 2,
-    invalidLogin: 3,
-    createAccount: 4,
-    listItem: 5, //list new item
-    purchaseItem: 6,
-    reviewItem: 7,
-    viewItems: 8, //view all listed items
-    failurePage: 9, //page in event of any type of error when viewing other pages
-    testState1: 10,
-    testState2: 11
+    userPage: 2,
+    createAccount: 3,
+    listItem: 4, //list new item
+    viewItems: 5,
+    viewItem: 6,
+    viewYourItem: 7,
+    updateItemPrice: 8,
+    deleteItem: 9,
+    addCatToItem: 10,
+    removeCatFromItem: 11,
+    purchaseItem: 12,
+    reviewItem: 13,
+    failurePage: 14 //page in event of any type of error when viewing other pages
 }
 
 //#region item functions
-    let itemIDCounter = 0;
+    //due to the 4 pregen products
+    let itemIDCounter = 4;
 
     function getNextItemID() {
         itemIDCounter++;
@@ -228,21 +232,19 @@ function Form() {
 
     //creates the activeindex variable for controlling the states for the single page
     const [activeIndex, setActiveIndex] = React.useState(State.menu);
-    const [pressedButtonID, setPressedButtonID] = React.useState(null);
-
-    //move this part on actual integration
-    const changePressedButtonId = (newId) => {
-        setPressedButtonId(newId);
-        setActiveIndex(State.buttonTestPress);
+    function SAIBasedOnItemOwnerShip(buttonID){
+        const currentItem = items.getProductByID(buttonID);
+        if(currentItem.seller == userInput.username)
+        {
+            setActiveIndex(State.viewYourItem);
+        }else{
+            setActiveIndex(State.viewItem);        }
     };
-    //delete this when dynamic button list is implemented, this is just for testing the button press state
-    const buttonList = [
-        { id: 1, label: 'Button 1', onClick: () => {changePressedButtonId(1);} },
-        { id: 2, label: 'Button 2', onClick: () => {changePressedButtonId(2);} },
-        { id: 3, label: 'Button 3', onClick: () => {changePressedButtonId(3);} },
-    ];
-    
-    
+    const [pressedButtonID, setPressedButtonID] = React.useState(null);
+    const [loginText, setLoginText] = React.useState("Please input username and password");
+    function resetLoginText(){
+        setLoginText("Please input username and password");
+    }
     const [loginForm, setLoginForm] = React.useState({
         usernameInput: '',
         passwordInput: '',
@@ -252,12 +254,29 @@ function Form() {
         emailInput: '',
         phoneInput: ''
     });
-
     const [itemForm, setItemForm] = React.useState({
         title: '',
         description: '',
         price: ''
     });
+
+    //#region dynamic button Stuff
+    //needs to be here bc setActiveIndex
+    function popbuttionListWithItems(){
+        const buttons =[];
+        const selectStmt = window.db.prepare(
+            `SELECT * FROM Products`
+        );
+        const products = [];
+        while (selectStmt.step()) {
+            const product = selectStmt.getAsObject();
+            products.push(product);
+            buttons.push({id: product.itemID, label: product.title, onClick: () => {setPressedButtonID(product.itemID); SAIBasedOnItemOwnerShip(product.itemID);}});
+        }
+        selectStmt.free();
+        return buttons;
+    };
+    //#endRegion
 
     //#region dropdown menu functions
     const [isOpen, setIsOpen] = React.useState(false);
@@ -304,19 +323,11 @@ function Form() {
                 </React.Fragment>
             );
         break;
-        case State.validLogin:
+        case State.userPage:
             content = (
                 <React.Fragment>
                 <ControlPanel></ControlPanel>
-                <ValidLoginPanel></ValidLoginPanel>
-                </React.Fragment>
-            );
-        break;
-        case State.invalidLogin:
-            content = (
-                <React.Fragment>
-                <ControlPanel></ControlPanel>
-                <InvalidLoginPanel></InvalidLoginPanel>
+                <LoggedInUserPanel></LoggedInUserPanel>
                 </React.Fragment>
             );
         break;
@@ -332,17 +343,41 @@ function Form() {
             content = (
                 <React.Fragment>
                 <ControlPanel></ControlPanel>
-                {ListItemPanel()}
+                <ListItemPanel></ListItemPanel>    
                 </React.Fragment>
             );
         break;
-        case State.testState1:
+        case State.viewItems:
             content = (
                 <React.Fragment>
                 <ControlPanel></ControlPanel>
-                <ButtonListTestPanel></ButtonListTestPanel>
+                <ViewItemsPanel></ViewItemsPanel>
                 </React.Fragment>
             );
+        break;
+        case State.viewItem:
+            content = (
+                <React.Fragment>
+                <ControlPanel></ControlPanel>
+                <ViewItemPanel></ViewItemPanel>
+                </React.Fragment>
+            );
+        break;
+        case State.viewYourItem:
+            content = (
+                <React.Fragment>
+                <ControlPanel></ControlPanel>
+                <ViewYourItemPanel></ViewYourItemPanel>
+                </React.Fragment>
+            );
+        break;
+        case State.updateItemPrice:
+        break;
+        case State.deleteItem:
+        break;
+        case State.addCatToItem:
+        break;    
+        case State.removeCatFromItem:
         break;
         case State.purchaseItem:
             content = (
@@ -352,27 +387,11 @@ function Form() {
                 </React.Fragment>
             );
         break;
-        case State.testState2:
-            content = (
-                <React.Fragment>
-                <ControlPanel></ControlPanel>
-                <ButtonTestPressPanel></ButtonTestPressPanel>
-                </React.Fragment>
-            );
-        break;
         case State.reviewItem:
             content = (
                 <React.Fragment>
                 <ControlPanel></ControlPanel>
                 <ReviewItemPanel></ReviewItemPanel>
-                </React.Fragment>
-            );
-        break;
-        case State.viewItems:
-            content = (
-                <React.Fragment>
-                <ControlPanel></ControlPanel>
-                <ViewItemsPanel></ViewItemsPanel>
                 </React.Fragment>
             );
         break;
@@ -423,8 +442,10 @@ function Form() {
         );
     }
 
+    //#region logging in portion
     //MenuPanel is the HTML for the menu state
     function MenuPanel() {
+        resetLoginText();
         return (
             <section style={styles.menuPanel} className="menu-panel">
 
@@ -439,33 +460,12 @@ function Form() {
         );
     }
 
-    function ButtonListTestPanel() {
-        let addedItem = items.addProduct("Test Product 1", "This is a test product description.", "Test Seller", 19.99, ["Electronics", "Clothing"]);     
-        items.updateProdPrice(addedItem, 24.99); // Update the price of the added ite
-        items.addProduct("Test Product 2", "This is a test product description.", "Test Seller", 9.99, ["Electronics", "Food"]);
-        items.addProduct("Test Product 3", "This is a test product description.", "Test Seller", 14.99, ["Food", "Clothing"]);
-        return (
-            <section style={styles.menuPanel} className="button-list-test-panel">
-                <h2 style={styles.title}>added item with ID: {addedItem}</h2>
-            </section>
-        );
-    }
-    function ButtonTestPressPanel() {
-        return (
-            <section style={styles.menuPanel} className="button-test-press-panel">
-                <h2 style={styles.title}>Button {pressedButtonId} Pressed!</h2>               
-
-                <button style={styles.playButton} onClick={() => {setActiveIndex(State.menu)}}>Return to Menu</button>
-            </section>
-        );           
-    }
-
     function LoginPanel() {
         return (
             <form onSubmit={handleSubmitLogin}>
                 <section style={styles.menuPanel} className="login-panel">
 
-                    <h2 style={styles.title}>Temp Login Page</h2>
+                    <h2 style={styles.title}>{loginText}</h2>
 
                     <label>
                         Username: <input
@@ -491,7 +491,7 @@ function Form() {
         );
     }
 
-    function ValidLoginPanel() {
+    function LoggedInUserPanel() {
         return (
             //TODO make a better way of remembering the current user than using userinput.username, which is cleared on every form submission.
             // TODO ^ This would require cookies
@@ -500,20 +500,7 @@ function Form() {
                 <h2 style={styles.title}>Logged in as {userInput.username}</h2>
 
                 <button style={styles.playButton} onClick={() => {setActiveIndex(State.listItem)}}>List New Item</button>
-                <button style={styles.playButton} onClick={() => {setActiveIndex(State.reviewItem)}}>Review an Item</button>
-                <button style={styles.playButton} onClick={() => {setActiveIndex(State.viewitems)}}>Browse Items</button>
-
-            </section>
-        );
-    }
-
-    function InvalidLoginPanel() {
-        return (
-            <section style={styles.menuPanel} className="InvalidLogin-panel">
-
-                <h2 style={styles.title}>Temp incorrect login Page</h2>
-
-                <button style={styles.playButton} onClick={() => {setActiveIndex(State.login)}}>login again</button>
+                <button style={styles.playButton} onClick={() => {setActiveIndex(State.viewItems)}}>Browse Items</button>
 
             </section>
         );
@@ -608,7 +595,9 @@ function Form() {
 
         );
     }
+    //#endregion
 
+    //#region items panels
     function ListItemPanel() {
         return (
             //TODO: fill out form
@@ -645,12 +634,61 @@ function Form() {
                             <section>   </section>
                     </section>
                     <button type="submit" style={styles.playButton}>List Item</button>
-                <button style={styles.playButton} onClick={() => {setActiveIndex(State.validLogin)}}> home </button>
+                <button style={styles.playButton} onClick={() => {setActiveIndex(State.userPage)}}> home </button>
                     </section>
                 </form>    
         );
     }
 
+    function ViewItemPanel() {
+        let localItem = items.getProductByID(pressedButtonID)
+        return (
+            <section style={styles.menuPanel} className="View-Item-panel">
+
+                <h2 style={styles.title}>{localItem.title}</h2>
+
+                <p1 style={styles.subtitle}>{localItem.description}</p1>
+
+                <p1 style={styles.subtitle}>Seller: {localItem.seller}</p1>
+
+                <p1 style={styles.subtitle}>Price: {localItem.price}</p1>
+
+                <p1 style={styles.subtitle}>Date Posted: {localItem.datePosted}</p1>
+
+                <button style={styles.playButton} onClick={() => {setActiveIndex(State.failurePage)}}>Purchase</button>
+
+                <button style={styles.playButton} onClick={() => {setActiveIndex(State.failurePage)}}>Leave A Review</button>
+
+                <button style={styles.playButton} onClick={() => {setActiveIndex(State.userPage)}}>Return</button>
+            </section>
+        );
+    }
+
+    function ViewYourItemPanel() {
+        let localItem = items.getProductByID(pressedButtonID)
+        return (
+            <section style={styles.menuPanel} className="View-Item-panel">
+
+                <h2 style={styles.title}>{localItem.title}</h2>
+
+                <p1 style={styles.subtitle}>{localItem.description}</p1>
+
+                <p1 style={styles.subtitle}>Price: {localItem.price}</p1>
+
+                <p1 style={styles.subtitle}>Date Posted: {localItem.datePosted}</p1>
+
+                <button style={styles.playButton} onClick={() => {setActiveIndex(State.failurePage)}}>Update Price</button>
+
+                <button style={styles.playButton} onClick={() => {setActiveIndex(State.failurePage)}}>Delete Item</button>
+
+                <button style={styles.playButton} onClick={() => {setActiveIndex(State.failurePage)}}>Add Category To Item</button>
+
+                <button style={styles.playButton} onClick={() => {setActiveIndex(State.falurePage)}}>Remove Category from Item</button>
+
+                <button style={styles.playButton} onClick={() => {setActiveIndex(State.userPage)}}>Return</button>
+            </section>
+        );
+    }
     //TODO: item purchase tied to each item page
     function PurchaseItemPanel() {
         return (
@@ -658,7 +696,7 @@ function Form() {
 
                 <h2 style={styles.title}>Purchase [item name]</h2>
 
-                <button style={styles.playButton} onClick={() => {setActiveIndex(State.validLogin)}}>Add to Cart</button>
+                <button style={styles.playButton} onClick={() => {setActiveIndex(State.userPage)}}>Add to Cart</button>
             </section>
         );
     }
@@ -670,21 +708,27 @@ function Form() {
 
                 <h2 style={styles.title}>Review [item name]</h2>
 
-                <button style={styles.playButton} onClick={() => {setActiveIndex(State.validLogin)}}></button>
+                <button style={styles.playButton} onClick={() => {setActiveIndex(State.userPage)}}></button>
             </section>
         );
     }
 
     //TODO: needs to display all items
     function ViewItemsPanel() {
+        const buttonList = popbuttionListWithItems();
         return (
             <section style={styles.menuPanel} className="ViewItems-panel">
 
                 <h2 style={styles.title}>Currently Listed Items</h2>
-
+                {buttonList.map((button) => (
+                    <button key={button.id} style={styles.playButton} onClick={button.onClick}>
+                        {button.label}
+                    </button>
+                ))}
             </section>
         );
     }
+    //#endregion
     //TODO: this is just in case something goes wrong, probably not necessary
     function FailurePanel() {
         return (
@@ -718,7 +762,6 @@ function Form() {
         userInput.username = sanitizeInput(loginForm.usernameInput);
         userInput.password = sanitizeInput(loginForm.passwordInput);
 
-        console.log('Submitted login values:', userInput);
         handleLogin();
         ClearForm();
     }
@@ -734,11 +777,10 @@ function Form() {
         userInput.email = sanitizeInput(loginForm.emailInput);
         userInput.phone = sanitizeInput(loginForm.phoneInput);
 
-        console.log('Submitted create account values:', userInput);
         let result = handleCreateAccount();
         ClearForm();
         if (result === "Account created successfully") {
-            setActiveIndex(State.validLogin);
+            setActiveIndex(State.userPage);
         } else {
             setActiveIndex(State.createAccount);
         }
@@ -746,11 +788,12 @@ function Form() {
 
     async function  handleLogin(){
         let loginSuccess = await account.CheckLogin(userInput.username, userInput.password);
-        console.log('Login success: ', loginSuccess);
         if(loginSuccess == true){
-            setActiveIndex(State.validLogin);
+            resetLoginText();
+            setActiveIndex(State.userPage);
         } else {
-            setActiveIndex(State.invalidLogin);
+            setLoginText("Invalid Input, try again.");
+            setActiveIndex(State.login);
         }
     }
 
@@ -764,7 +807,6 @@ function Form() {
             userInput.email,
             userInput.phone
         );
-        console.log('Create account result:', createAccountSuccess);
         return createAccountSuccess;
     }
 
@@ -776,7 +818,6 @@ function Form() {
             listItemInput.price
         );
         //addCategoryToProduct ???
-        console.log('List item result:', listItemSuccess)
         return listItemSuccess;
     }
 }

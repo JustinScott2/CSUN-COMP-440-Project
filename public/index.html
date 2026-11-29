@@ -79,6 +79,10 @@
                 window.db.run('insert into CategoryList (categoryName) values ("Electronics")');
                 window.db.run('insert into CategoryList (categoryName) values ("Clothing")');
                 window.db.run('insert into CategoryList (categoryName) values ("Food")');
+                window.db.run('INSERT INTO Products (itemID, title, description, seller, datePosted, price) VALUES ("1", "Phone", "New Phone", "RRanom", "11/29/2026", "1200")');
+                window.db.run('INSERT INTO Products (itemID, title, description, seller, datePosted, price) VALUES ("2", "Shirt", "White T-Shirt", "RRanom", "11/29/2026", "3")');
+                window.db.run('INSERT INTO Products (itemID, title, description, seller, datePosted, price) VALUES ("3", "Bread", "Rye Bread", "Reddd", "11/29/2026", "1")');
+                window.db.run('INSERT INTO Products (itemID, title, description, seller, datePosted, price) VALUES ("4", "Water", "Bottled Water", "Reddd", "11/29/2026", "1")');
                 window.db.run('INSERT INTO Users (username, password, firstName, lastName, email, phoneNum) VALUES ("RRanom", "Pass", "Justin", "Scott", "Justin.Scott.216@my.cusn.edu", "111-111-1111")');
                 window.db.run('INSERT INTO Users (username, password, firstName, lastName, email, phoneNum) VALUES ("Reddd", "Pass", "Riley", "White", "riley.white.387@my.csun.edu", "111-111-1111")');
             })
