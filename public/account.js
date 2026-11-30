@@ -81,9 +81,13 @@ class account {
     }
 
     static findNoNegativeReviews() {
+        //maybe use joins?
         // advanced query 6
         // find all users whose posted items have never received a Poor review.
         // Items with no reviews should also satisfy this condition
+        const selectStmt = window.db.prepare(
+            'SELECT * FROM Users WHERE username IN (SELECT * FROM Reviews GROUP BY poster HAVING rating>=0)'
+        )
     }
 }
 window.account = account;
