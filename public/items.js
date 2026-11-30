@@ -237,6 +237,12 @@ class items {
              (SELECT * FROM Reviews WHERE rating>=?)'
         );
         selectStmt.bind([Username,Rating]);
+        const products = [];
+        while (selectStmt.step()) {
+            products.push(selectStmt.getAsObject());
+        }
+        selectStmt.free();
+        return products;
     }
     
     static findUserMostListings(date) {
@@ -247,6 +253,13 @@ class items {
         const selectStmt = window.db.prepare(
             'SELECT MAX(y.num) FROM (SELECT COUNT(*) as num FROM Products WHERE datePosted = ?) y'
         )
+        selectStmt.bind([date]);
+        const products = [];
+        while (selectStmt.step()) {
+            products.push(selectStmt.getAsObject());
+        }
+        selectStmt.free();
+        return products;
     }
 
     //#endregion 

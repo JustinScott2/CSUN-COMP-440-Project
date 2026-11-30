@@ -60,6 +60,7 @@ class account {
     }
     
     static findUsersPostedTwice(Username, CatX, CatY, DatePosted) {
+        //WARNING: This is unfinished, it doesn't check for each category yet
         // advanced query 2
         // find users who posted at least two different items on the same day
         // one item must belong to category X, and the other must belong to category Y
@@ -68,8 +69,12 @@ class account {
             'SELECT * FROM Users WHERE username IN (SELECT * FROM Products GROUP BY seller HAVING COUNT(datePosted)>=2)' //TODO: disjoint group check?
         );
         selectStmt.bind([DatePosted]);
-        const users = selectStmt.step();
+        const users = []
+        while(selectStmt.step()){
+            users.push(selectStmt.getAsObject());
+        }
         selectStmt.free();
+        return users;
     }
 
     static findAllReviewers(Rating) {
@@ -78,6 +83,13 @@ class account {
         const selectStmt = window.db.prepare(
             'SELECT * FROM Users WHERE username IN (SELECT rating, COUNT(rating) as counter FROM Reviews GROUP BY counter, rating HAVING counter>=2 AND max(rating) = ?)'
         );
+        selectStmt.bind([Rating]);
+        const users = [];
+        while(selectStmt.step()){
+            users.push(selectStmt.getAsObject());
+        }
+        selectStmt.free();
+        return users;
     }
 
     static findNoNegativeReviews(Rating) {
@@ -88,6 +100,13 @@ class account {
         const selectStmt = window.db.prepare(
             'SELECT * FROM Users WHERE username IN (SELECT * FROM Products WHERE itemID IN (SELECT * FROM Reviews GROUP BY itemID HAVING min(rating)=?))'
         )
+        selectStmt.bind([Rating]);
+        const users = [];
+        while(selectStmt.step()){
+            users.push(selectStmt.getAsObject());
+        }
+        selectStmt.free();
+        return users;
     }
 }
 window.account = account;
