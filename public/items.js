@@ -233,7 +233,8 @@ class items {
         // Every review for that item is either Excellent or Good
         const selectStmt = window.db.prepare(
             'SELECT * FROM Products
-             WHERE (username = ?) AND (rating >= ?)'
+             WHERE username = ? AND itemID IN
+             (SELECT * FROM Reviews WHERE rating>=?)'
         );
         selectStmt.bind([Username,Rating]);
     }

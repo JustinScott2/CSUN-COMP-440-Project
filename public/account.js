@@ -76,17 +76,17 @@ class account {
         // advanced query 5
         // Display all users who have submitted one or more reviews, and every review they have written is rated poor
         const selectStmt = window.db.prepare(
-            'SELECT * FROM Users WHERE username IN (SELECT COUNT())'
+            'SELECT * FROM Users WHERE username IN (SELECT rating, COUNT(rating) as counter FROM Reviews GROUP BY counter, rating HAVING counter>=2 AND max(rating) = ?)'
         );
     }
 
-    static findNoNegativeReviews() {
+    static findNoNegativeReviews(Rating) {
         //maybe use joins?
         // advanced query 6
         // find all users whose posted items have never received a Poor review.
         // Items with no reviews should also satisfy this condition
         const selectStmt = window.db.prepare(
-            'SELECT * FROM Users WHERE username IN (SELECT * FROM Reviews GROUP BY poster HAVING rating>=0)'
+            'SELECT * FROM Users WHERE username IN (SELECT * FROM Products WHERE itemID IN (SELECT * FROM Reviews GROUP BY itemID HAVING min(rating)=?))'
         )
     }
 }
