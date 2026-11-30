@@ -79,10 +79,20 @@
                 window.db.run('insert into CategoryList (categoryName) values ("Electronics")');
                 window.db.run('insert into CategoryList (categoryName) values ("Clothing")');
                 window.db.run('insert into CategoryList (categoryName) values ("Food")');
+                window.db.run('INSERT INTO Products (itemID, title, description, seller, datePosted, price) VALUES ("1", "Phone", "New Phone", "RRanom", "11/29/2026", "1200")');
+                window.db.run('INSERT INTO CategoryRelations (itemID, categoryName) VALUES ("1", "Electronics")');
+                window.db.run('INSERT INTO Products (itemID, title, description, seller, datePosted, price) VALUES ("2", "Shirt", "White T-Shirt", "RRanom", "11/29/2026", "3")');
+                window.db.run('INSERT INTO CategoryRelations (itemID, categoryName) VALUES ("2", "Clothing")');
+                window.db.run('INSERT INTO Products (itemID, title, description, seller, datePosted, price) VALUES ("3", "Bread", "Rye Bread", "Reddd", "11/29/2026", "1")');
+                window.db.run('INSERT INTO CategoryRelations (itemID, categoryName) VALUES ("3", "Food")');
+                window.db.run('INSERT INTO Products (itemID, title, description, seller, datePosted, price) VALUES ("4", "Water", "Bottled Water", "Reddd", "11/29/2026", "1")');
+                window.db.run('INSERT INTO CategoryRelations (itemID, categoryName) VALUES ("4", "Food")');
+                window.db.run('INSERT INTO Reviews (itemID, poster, revTitle, revText, rating, datePosted) VALUES ("1", "Reddd", "Very Sleek", "Works well.  Modern.", "9", "11/29/2026")');
+                window.db.run('INSERT INTO Reviews (itemID, poster, revTitle, revText, rating, datePosted) VALUES ("2", "RRanom", "Dissapointing", "Very Bland and not tasty at all.", "5", "11/29/2026")');
                 window.db.run('INSERT INTO Users (username, password, firstName, lastName, email, phoneNum) VALUES ("RRanom", "Pass", "Justin", "Scott", "Justin.Scott.216@my.cusn.edu", "111-111-1111")');
                 window.db.run('INSERT INTO Users (username, password, firstName, lastName, email, phoneNum) VALUES ("Reddd", "Pass", "Riley", "White", "riley.white.387@my.csun.edu", "111-111-1111")');
             })
-            .catch(err => {
+            .catch(err => { 
                 console.error('Failed to load sql.js', err);
                 throw err;
             });
