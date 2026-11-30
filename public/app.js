@@ -18,7 +18,7 @@ let listItemInput = {
     price: '',
     //Other qualifiers are automatically assigned
 }
-//const bcrypt = require('bcrypt');
+
 // #region functions-tools
 //performs math operation on NNNpx format strings by unpacking the int, performing the operation, and repacking it.
 function pxStringHandler(pxVal, operation) {
@@ -209,12 +209,13 @@ const State = {
     viewItem: 6,
     viewYourItem: 7,
     updateItemPrice: 8,
-    deleteItem: 9,
     addCatToItem: 10,
     removeCatFromItem: 11,
     purchaseItem: 12,
     reviewItem: 13,
-    failurePage: 14 //page in event of any type of error when viewing other pages
+    viewReviews: 14,
+    viewReview: 15,
+    failurePage: 16 //page in event of any type of error when viewing other pages
 }
 
 //#region item functions
@@ -230,6 +231,7 @@ const State = {
 //form is the funtion that index actually runs
 function Form() {
 
+    //#region area for react.usestates 
     //creates the activeindex variable for controlling the states for the single page
     const [activeIndex, setActiveIndex] = React.useState(State.menu);
     function SAIBasedOnItemOwnerShip(buttonID){
@@ -257,8 +259,19 @@ function Form() {
     const [itemForm, setItemForm] = React.useState({
         title: '',
         description: '',
-        price: ''
+        price: '',
+        categories: '',
     });
+    const [reviewForm, setReviewForm] = React.useState({
+        itemID: '',
+        poster: '',
+        revTitle: '',
+        revText: '',
+        rating: ''
+    })
+    const [updatePrice, setNewPrice] = React.useState('');
+    const [changeCat, setNewCat] = React.useState('');
+    //#endregion
 
     //#region dynamic button Stuff
     //needs to be here bc setActiveIndex
@@ -276,7 +289,31 @@ function Form() {
         selectStmt.free();
         return buttons;
     };
-    //#endRegion
+
+    function popRevList(){
+        const buttons =[];
+        const selectStmt = window.db.prepare(
+            `SELECT * FROM Reviews`
+        );
+        const reviews = [];
+        while (selectStmt.step()) {
+            const review = selectStmt.getAsObject();
+            reviews.push(review);
+            buttons.push({
+                id: `${review.itemID}:${review.poster}`,
+                label: review.revText,
+                onClick: () => {
+                    setPressedButtonID(review.itemID);
+                    setReviewForm((prev) => ({ ...prev, poster: review.poster }));
+                    setActiveIndex(State.viewReview);
+                }
+            });
+        }
+        selectStmt.free();
+        return buttons;
+    };
+
+    //#endregion
 
     //#region dropdown menu functions
     const [isOpen, setIsOpen] = React.useState(false);
@@ -300,6 +337,23 @@ function Form() {
             [name]: value
         }));
     }
+
+    const updateRevForm = (event) => {
+        const { name, value } = event.target;
+
+        setReviewForm((prev) => ({
+            ...prev,
+            [name]: value
+        }));
+    };
+
+    const updatePriceForm = (event) => {
+        setNewPrice(event.target.value);
+    };
+
+    const updateSetCat = (event) => {
+        setNewCat(event.target.value);
+    };
     //#endregion
 
     //content is a variable that holds the content to be returned so it can be passed into appshell once
@@ -343,7 +397,7 @@ function Form() {
             content = (
                 <React.Fragment>
                 <ControlPanel></ControlPanel>
-                <ListItemPanel></ListItemPanel>    
+                {ListItemPanel()}
                 </React.Fragment>
             );
         break;
@@ -363,6 +417,30 @@ function Form() {
                 </React.Fragment>
             );
         break;
+                case State.viewItems:
+            content = (
+                <React.Fragment>
+                <ControlPanel></ControlPanel>
+                <ViewItemsPanel></ViewItemsPanel>
+                </React.Fragment>
+            );
+        break;
+        case State.viewReview:
+            content = (
+                <React.Fragment>
+                <ControlPanel></ControlPanel>
+                <ViewReviewPanel></ViewReviewPanel>
+                </React.Fragment>
+            );
+        break;
+        case State.viewReviews:
+            content = (
+                <React.Fragment>
+                <ControlPanel></ControlPanel>
+                <ViewReviewsPanel></ViewReviewsPanel>
+                </React.Fragment>
+            );
+        break;
         case State.viewYourItem:
             content = (
                 <React.Fragment>
@@ -372,12 +450,28 @@ function Form() {
             );
         break;
         case State.updateItemPrice:
-        break;
-        case State.deleteItem:
+            content = (
+                <React.Fragment>
+                <ControlPanel></ControlPanel>
+                {UpdatePricePanel()}
+                </React.Fragment>
+            );
         break;
         case State.addCatToItem:
+            content = (
+                <React.Fragment>
+                <ControlPanel></ControlPanel>
+                {AddCategoryPanel()}
+                </React.Fragment>
+            );  
         break;    
         case State.removeCatFromItem:
+            content = (
+                <React.Fragment>
+                <ControlPanel></ControlPanel>
+                {RemoveCategoryPanel()}
+                </React.Fragment>
+            );  
         break;
         case State.purchaseItem:
             content = (
@@ -391,7 +485,7 @@ function Form() {
             content = (
                 <React.Fragment>
                 <ControlPanel></ControlPanel>
-                <ReviewItemPanel></ReviewItemPanel>
+                {ReviewItemPanel()}
                 </React.Fragment>
             );
         break;
@@ -501,7 +595,7 @@ function Form() {
 
                 <button style={styles.playButton} onClick={() => {setActiveIndex(State.listItem)}}>List New Item</button>
                 <button style={styles.playButton} onClick={() => {setActiveIndex(State.viewItems)}}>Browse Items</button>
-
+                <button style={styles.playButton} onClick={() => {setActiveIndex(State.viewReviews)}}>Browse Reviews</button>
             </section>
         );
     }
@@ -600,7 +694,6 @@ function Form() {
     //#region items panels
     function ListItemPanel() {
         return (
-            //TODO: fill out form
             <form onSubmit={handleListItem}>
                 <section style={styles.menuPanel} className="ListItem-panel">
                     <h2 style={styles.title}>List an Item</h2>
@@ -609,7 +702,7 @@ function Form() {
                                 Title: <input
                                     name="title"
                                     type="text"
-                                    value={itemForm.usernameInput}
+                                    value={itemForm.title}
                                     onChange={updateItemForm}
                                  />
                              </label>
@@ -631,17 +724,142 @@ function Form() {
                                     onChange={updateItemForm}
                                 />
                             </label>
+                            <label>
+                                Categories: <input
+                                    name="categories"
+                                    type="text"
+                                    value={itemForm.categories}
+                                    onChange={updateItemForm}
+                                />
+                            </label>
                             <section>   </section>
                     </section>
                     <button type="submit" style={styles.playButton}>List Item</button>
-                <button style={styles.playButton} onClick={() => {setActiveIndex(State.userPage)}}> home </button>
+                <button type="button" style={styles.playButton} onClick={() => {setActiveIndex(State.userPage)}}>Home</button>
                     </section>
                 </form>    
         );
     }
 
+    function handleListItem(e) {
+        e.preventDefault();
+        const title = sanitizeInput(itemForm.title);
+        const description = sanitizeInput(itemForm.description);
+        const price = Number(itemForm.price);
+        const categories = itemForm.categories
+            .split(",")
+            .map((category) => sanitizeInput(category.trim()))
+            .filter(Boolean);
+        if (!title || !description || itemForm.price === '' || !Number.isFinite(price)) {
+            console.log("cannot add item, one or more null input: ", itemForm);
+            return;
+        }
+
+        const addedItemID = items.addProduct(title, description, userInput.username, price, categories);
+        if (addedItemID === null) {
+            return;
+        }
+
+        setItemForm({ title: '', description: '', price: '', categories: '' });
+        setActiveIndex(State.userPage);
+    }
+
+    function UpdatePricePanel() {
+        return (
+            <form onSubmit={handleUpdatePrice}>
+                <section style={styles.menuPanel} className="UpdatePrice-panel">
+                    <h2 style={styles.title}>Change Price</h2>
+                    <section style={{alignItems: 'flex-end', display: 'flex', flexDirection: 'column', gap: '8px'}}>
+                        <label>
+                            New Price: <input
+                                name="price"
+                                type="number"
+                                step="any"
+                                value={updatePrice}
+                                onChange={updatePriceForm}
+                            />
+                        </label>
+                    </section>
+                    <button type="submit" style={styles.playButton}>Change Price</button>
+                </section>
+            </form>    
+        );
+    }
+
+    function handleUpdatePrice(e) {
+        e.preventDefault();
+
+        const price = Number(updatePrice);
+        if (updatePrice === '' || !Number.isFinite(price)) {
+            console.log("cannot update price, NaN", updatePrice);
+            return;
+        }
+        items.updateProdPrice(pressedButtonID, price);
+        setNewPrice('');
+        setActiveIndex(State.userPage);
+    }
+
+    function AddCategoryPanel() {
+        const categoriesList = items.findCategoriesByProduct(pressedButtonID).join("\n");
+        return (
+            <form onSubmit={handleAddCat}>
+                <section style={styles.menuPanel} className="add-cat-panel">
+                    <h2 style={styles.title}>add new category to {categoriesList}</h2>
+                    <section style={{alignItems: 'flex-end', display: 'flex', flexDirection: 'column', gap: '8px'}}>
+                        <label>
+                            New Category: <input
+                                name="category"
+                                value={changeCat}
+                                onChange={updateSetCat}
+                            />
+                        </label>
+                    </section>
+                    <button type="submit" style={styles.playButton}>add new category</button>
+                </section>
+            </form>    
+        );
+    }
+
+    function handleAddCat(e) {
+        e.preventDefault();
+        items.assignSingleCategoryToProduct(pressedButtonID, changeCat);
+        setNewCat('');
+        setActiveIndex(State.userPage);
+    }
+
+    function RemoveCategoryPanel() {
+        const categoriesList = items.findCategoriesByProduct(pressedButtonID).join("\n");
+        return (
+            <form onSubmit={handleRemoveCat}>
+                <section style={styles.menuPanel} className="add-cat-panel">
+                    <h2 style={styles.title}>remove a category from {categoriesList}</h2>
+                    <section style={{alignItems: 'flex-end', display: 'flex', flexDirection: 'column', gap: '8px'}}>
+                        <label>
+                            Removed Category: <input
+                                name="category"
+                                value={changeCat}
+                                onChange={updateSetCat}
+                            />
+                        </label>
+                    </section>
+                    <button type="submit" style={styles.playButton}>remove the category</button>
+                </section>
+            </form>    
+        );
+    }
+
+    function handleRemoveCat(e) {
+        e.preventDefault();
+        const tempCat = sanitizeInput(changeCat);
+        items.removeCatProdRelation(pressedButtonID, tempCat);
+        setNewCat('');
+        setActiveIndex(State.userPage);
+    }
+
     function ViewItemPanel() {
-        let localItem = items.getProductByID(pressedButtonID)
+        const localItem = items.getProductByID(pressedButtonID)
+        const categoriesList = items.findCategoriesByProduct(pressedButtonID).join("\n");
+        console.log("found categories of item: ", categoriesList);
         return (
             <section style={styles.menuPanel} className="View-Item-panel">
 
@@ -655,9 +873,11 @@ function Form() {
 
                 <p1 style={styles.subtitle}>Date Posted: {localItem.datePosted}</p1>
 
-                <button style={styles.playButton} onClick={() => {setActiveIndex(State.failurePage)}}>Purchase</button>
+                <p1 style={styles.subtitle}>Item Categories: {categoriesList}</p1>
 
-                <button style={styles.playButton} onClick={() => {setActiveIndex(State.failurePage)}}>Leave A Review</button>
+                <button style={styles.playButton} onClick={() => {items.deleteProduct(pressedButtonID); setActiveIndex(State.userPage)}}>Purchase</button>
+
+                <button style={styles.playButton} onClick={() => {setActiveIndex(State.reviewItem)}}>Leave A Review</button>
 
                 <button style={styles.playButton} onClick={() => {setActiveIndex(State.userPage)}}>Return</button>
             </section>
@@ -666,6 +886,7 @@ function Form() {
 
     function ViewYourItemPanel() {
         let localItem = items.getProductByID(pressedButtonID)
+        const categoriesList = items.findCategoriesByProduct(pressedButtonID).join("\n");
         return (
             <section style={styles.menuPanel} className="View-Item-panel">
 
@@ -677,13 +898,15 @@ function Form() {
 
                 <p1 style={styles.subtitle}>Date Posted: {localItem.datePosted}</p1>
 
-                <button style={styles.playButton} onClick={() => {setActiveIndex(State.failurePage)}}>Update Price</button>
+                <p1 style={styles.subtitle}>Item Categories: {categoriesList}</p1>
 
-                <button style={styles.playButton} onClick={() => {setActiveIndex(State.failurePage)}}>Delete Item</button>
+                <button style={styles.playButton} onClick={() => {setActiveIndex(State.updateItemPrice)}}>Update Price</button>
 
-                <button style={styles.playButton} onClick={() => {setActiveIndex(State.failurePage)}}>Add Category To Item</button>
+                <button style={styles.playButton} onClick={() => {items.deleteProduct(pressedButtonID); setActiveIndex(State.userPage)}}>Delete Item</button>
 
-                <button style={styles.playButton} onClick={() => {setActiveIndex(State.falurePage)}}>Remove Category from Item</button>
+                <button style={styles.playButton} onClick={() => {setActiveIndex(State.addCatToItem)}}>Add Category To Item</button>
+
+                <button style={styles.playButton} onClick={() => {setActiveIndex(State.removeCatFromItem)}}>Remove Category from Item</button>
 
                 <button style={styles.playButton} onClick={() => {setActiveIndex(State.userPage)}}>Return</button>
             </section>
@@ -697,18 +920,6 @@ function Form() {
                 <h2 style={styles.title}>Purchase [item name]</h2>
 
                 <button style={styles.playButton} onClick={() => {setActiveIndex(State.userPage)}}>Add to Cart</button>
-            </section>
-        );
-    }
-
-    //TODO: input to give review details and button to submit to DB
-    function ReviewItemPanel() {
-        return (
-            <section style={styles.menuPanel} className="ReviewItem-panel">
-
-                <h2 style={styles.title}>Review [item name]</h2>
-
-                <button style={styles.playButton} onClick={() => {setActiveIndex(State.userPage)}}></button>
             </section>
         );
     }
@@ -729,6 +940,101 @@ function Form() {
         );
     }
     //#endregion
+    
+    
+    //#region reviews
+    function ReviewItemPanel() {
+        return (
+            <form onSubmit={handleReview}>
+                <section style={styles.menuPanel} className="ReviewItem-panel">
+
+                    <h2 style={styles.title}>Input Review Information</h2>
+
+                    <label>
+                        Review Title: <input
+                            name="revTitle"
+                            value={reviewForm.revTitle}
+                            onChange={updateRevForm}
+                        />
+                    </label>
+
+                    <label>
+                        Review Text: <input
+                            name="revText"
+                            value={reviewForm.revText}
+                            onChange={updateRevForm}
+                        />
+                    </label>
+                    <label>
+                        Rating (1-10): <input
+                            name="rating"
+                            value={reviewForm.rating}
+                            onChange={updateRevForm}
+                        />
+                    </label>
+
+                    <button type="submit" style={styles.playButton}onClick={() => {handleRevSubmit()}}>Submit Review</button>
+                </section>
+            </form>
+        );
+    }
+
+    function handleReview(e){
+        e.preventDefault();
+        setReviewForm(pressedButtonID, loginForm.usernameInput, reviewForm.revTitle, reviewForm.revText, reviewForm.rating);
+        ClearForm();
+    }
+
+    function handleRevSubmit()
+    {
+        reviewForm.itemID = pressedButtonID;
+        reviewForm.poster = userInput.username;
+        console.log(reviewForm);
+        if(!reviewForm.itemID || !reviewForm.poster || !reviewForm.revTitle || !reviewForm.revText || !reviewForm.rating)
+        {
+            console.log("cannot add review, one or more null input: ", reviewForm);
+            setActiveIndex(State.reviewItem);
+        }else{
+        reviews.addReview(reviewForm.itemID, reviewForm.poster, sanitizeInput(reviewForm.revTitle), sanitizeInput(reviewForm.revText), Number(sanitizeInput(reviewForm.rating)));
+        setActiveIndex(State.userPage);}
+    }
+
+    function ViewReviewPanel() {
+        let localReview = reviews.getReview(pressedButtonID, reviewForm.poster)
+        return (
+            <section style={styles.menuPanel} className="View-Review-panel">
+
+                <h2 style={styles.title}>{localReview.revTitle}</h2>
+
+                <p1 style={styles.subtitle}>{localReview.revText}</p1>
+
+                <p1 style={styles.subtitle}>Reviwer: {localReview.poster}</p1>
+
+                <p1 style={styles.subtitle}>Rating: {localReview.rating}</p1>
+
+                <p1 style={styles.subtitle}>Date Posted: {localReview.datePosted}</p1>
+
+                <button style={styles.playButton} onClick={() => {setActiveIndex(State.userPage)}}>Return</button>
+            </section>
+        );
+    }
+
+    function ViewReviewsPanel() {
+        const revList = popRevList();
+        return (
+            <section style={styles.menuPanel} className="ViewReviews-panel">
+
+                <h2 style={styles.title}>Current Reviews</h2>
+                {revList.map((button) => (
+                    <button key={button.id} style={styles.playButton} onClick={button.onClick}>
+                        {button.label}
+                    </button>
+                ))}
+            </section>
+        );
+    }
+    //#endregion
+
     //TODO: this is just in case something goes wrong, probably not necessary
     function FailurePanel() {
         return (
@@ -756,6 +1062,7 @@ function Form() {
         });
     }
 
+    //#region handler
     function handleSubmitLogin(e) {
         e.preventDefault();
 
@@ -808,16 +1115,5 @@ function Form() {
             userInput.phone
         );
         return createAccountSuccess;
-    }
-
-    function handleListItem(e) {
-        let listItemSuccess = item.addProduct(
-            //How do we pull the current user? just store it in a variable?
-            listItemInput.title,
-            listItemInput.description,
-            listItemInput.price
-        );
-        //addCategoryToProduct ???
-        return listItemSuccess;
     }
 }
