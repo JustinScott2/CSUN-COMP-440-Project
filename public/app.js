@@ -19,6 +19,10 @@ let listItemInput = {
     //Other qualifiers are automatically assigned
 }
 
+const Q1Input = {
+    cat: ''
+}
+
 // #region functions-tools
 //performs math operation on NNNpx format strings by unpacking the int, performing the operation, and repacking it.
 function pxStringHandler(pxVal, operation) {
@@ -1371,10 +1375,12 @@ function Form() {
     }
 
     function handleUpdateQ1(e) {
+        e.preventDefault();
+        Q1Input.cat=Q1Form.cat;
     }
     function funcQ1() {
-        if(Q1Form.cat==null){return ''}
-        return items.findHighestPriceByCategory(Q1Form.cat);
+        //if(Q1Form.cat==null){return {''}}
+        return items.findHighestPriceByCategory(Q1Input.cat);
     }
     function handleUpdateQ2(e) {
         
