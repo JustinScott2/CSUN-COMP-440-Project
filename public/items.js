@@ -227,15 +227,15 @@ class items {
         return products;
     }
 
-    static findAllUserItems(Username,Rating) {
+    static findAllUserItems(username) {
         // advaned query 3
         // Display all items posted by a specific user that satisfy the following conditions
         // The item has received at least one review
         // Every review for that item is either Excellent or Good
         const selectStmt = window.db.prepare(
-            'SELECT * FROM Products WHERE username = ? AND itemID IN (SELECT * FROM Reviews WHERE rating>=7)'
+            'SELECT * FROM Products WHERE seller = ? AND itemID IN (SELECT itemID FROM Reviews WHERE rating>=7)'
         );
-        selectStmt.bind([Username,Rating]);
+        selectStmt.bind([username]);
         const products = [];
         while (selectStmt.step()) {
             products.push(selectStmt.getAsObject());

@@ -281,7 +281,9 @@ function Form() {
     const [Q1Form, setQ1Form] = React.useState({
         cat: ''
     })
-    const [Q1Input, setQ1Input] = React.useState(null)
+    
+    const [Q1Input, setQ1Input] = React.useState(null);
+    
     const [Q2Form, setQ2Form] = React.useState({
         catX: '',
         catY: '',
@@ -289,8 +291,10 @@ function Form() {
     })
     const [Q3Form, setQ3Form] = React.useState({
         username: '',
-        rating: ''
     })
+    
+    const [Q3Input, setQ3Input] = React.useState(null);
+    
     const [Q4Form, setQ4Form] = React.useState({
         date: ''
     })
@@ -350,8 +354,8 @@ function Form() {
         setQ2Form(event.target.value);
     }
 
-        const updateQ3Form = (event) => {
-        setQ3Form(event.target.value);
+    const updateQ3Form = (event) => {
+        setQ3Form({ username : event.target.value });
     }
     
     const updateQ4Form = (event) => {
@@ -919,12 +923,12 @@ function Form() {
                     <section style={{alignItems: 'flex-end', display: 'flex', flexDirection: 'column', gap: '8px'}}>
                         <label>
                             Category A: <input
-                                catX="category A"
+                                name="catX"
                                 value={Q2Form.catX}
                                 onChange={updateQ2Form}
                                 />
                             Category B: <input
-                                catY="category B"
+                                name="catY"
                                 value={Q2Form.catY}
                                 onChange={updateQ2Form}
                                 />
@@ -942,20 +946,23 @@ function Form() {
     }
         
     function Q3Panel() {
+        const Q3itemList = Q3Input === null ? null : Q3Input.length>0 ? Q3Input.map(q3item => (<li key={q3item.itemID}>{q3item.title} - {q3item.description}</li>)) : <li>No items found</li>;
         return (
             <form onSubmit={handleUpdateQ3}>
                 <section style={styles.menuPanel} className="Q3-panel">
+                    {Q3itemList && <ul style={styles.subtitle}>{Q3itemList}</ul>}
                     <h2 style={styles.title}>Advanced Query 3</h2>
                     <section style={{alignItems: 'flex-end', display: 'flex', flexDirection: 'column', gap: '8px'}}>
                         <label>
-                            Category: <input
-                                cat="category"
-                                value={Q3Form}
+                            Username: <input
+                                name="username"
+                                value={Q3Form.username}
                                 onChange={updateQ3Form}
                                 />
                         </label>
                         </section>
-                    <button type="submit" style={styles.playButton}>Search</button>
+                        <button type="submit" style={styles.playButton}>Search</button>
+                    <button type="button" style={styles.playButton} onClick={() => {setActiveIndex(State.userPage)}}>Return</button>
                 </section>
             </form>
         );
@@ -1378,7 +1385,8 @@ function Form() {
         
     }
     function handleUpdateQ3(e) {
-        
+        e.preventDefault();
+        setQ3Input(items.findAllUserItems(Q3Form.username.trim()));
     }
     function handleUpdateQ4(e) {
         
