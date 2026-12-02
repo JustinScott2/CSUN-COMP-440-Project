@@ -294,7 +294,7 @@ function Form() {
     const [updatePrice, setNewPrice] = React.useState('');
     const [changeCat, setNewCat] = React.useState('');
     //#endregion
-
+    // 
     //#region dynamic button Stuff
     //needs to be here bc setActiveIndex
     function popbuttionListWithItems(){
@@ -338,6 +338,23 @@ function Form() {
     //#endregion
 
     //#region dropdown menu functions
+
+    const updateQ1Form = (event) => {
+        setQ1Form(event.target.value)
+    }
+    
+    const updateQ2Form = (event) => {
+        setQ2Form(event.target.value)
+    }
+    
+    const updateQ3Form = (event) => {
+        setQ3Form(event.target.value)
+    }
+    
+    const updateQ4Form = (event) => {
+        setQ4Form(event.target.value)
+    }
+    
     const [isOpen, setIsOpen] = React.useState(false);
 
     const toggleDropdown = () => setIsOpen(!isOpen);
@@ -376,6 +393,7 @@ function Form() {
     const updateSetCat = (event) => {
         setNewCat(event.target.value);
     };
+
     //#endregion
 
     //content is a variable that holds the content to be returned so it can be passed into appshell once
@@ -846,13 +864,13 @@ function Form() {
 
                 <button style={styles.playButton} onClick={() => {setActiveIndex(State.Q2)}}>Query 2</button>
 
-                <button style={styles.playButton} onClick={() => {setActiveIndex(State.Q2)}}>Query 3</button>
+                <button style={styles.playButton} onClick={() => {setActiveIndex(State.Q3)}}>Query 3</button>
                 
-                <button style={styles.playButton} onClick={() => {setActiveIndex(State.Q3)}}>Query 4</button>
+                <button style={styles.playButton} onClick={() => {setActiveIndex(State.Q4)}}>Query 4</button>
 
-                <button style={styles.playButton} onClick={() => {setActiveIndex(State.Q4)}}>Query 5</button>
+                <button style={styles.playButton} onClick={() => {setActiveIndex(State.Q5)}}>Query 5</button>
 
-                <button style={styles.playButton} onClick={() => {setActiveIndex(State.Q5)}}>Query 6</button>
+                <button style={styles.playButton} onClick={() => {setActiveIndex(State.Q6)}}>Query 6</button>
             </section>
         );
     }
@@ -865,32 +883,117 @@ function Form() {
     function Q1Panel() {
         const mostExpensive = [];
         return (
-            <section style={styles.menuPanel} className="Q1-panel">
-                <h2 style={styles.title}>Advanced Query 1</h2>
-            </section>
+            <form onSubmit={handleUpdateQ1}>
+                <section style={styles.menuPanel} className="Q1-panel">
+                    <h2 style={styles.title}>Advanced Query 1</h2>
+                    <section style={{alignItems: 'flex-end', display: 'flex', flexDirection: 'column', gap: '8px'}}>
+                        <label>
+                            Category: <input
+                                cat="category"
+                                value={Q1Form.cat}
+                                onChange={updateQ1Form}
+                                />
+                        </label>
+                        </section>
+                    <button type="submit" style={styles.playButton}>Search</button>
+                </section>
+            </form>
         );
     }
 
-    function Q2Panel()
+    function Q2Panel() {
+        return (
+            <form onSubmit={handleUpdateQ2}>
+                <section style={styles.menuPanel} className="Q2-panel">
+                    <h2 style={styles.title}>Advanced Query 2</h2>
+                    <section style={{alignItems: 'flex-end', display: 'flex', flexDirection: 'column', gap: '8px'}}>
+                        <label>
+                            Category A: <input
+                                catX="category A"
+                                value={Q2Form.catX}
+                                onChange={updateQ2Form}
+                                />
+                            Category B: <input
+                                catY="category B"
+                                value={Q2Form.catY}
+                                onChange={updateQ2Form}
+                                />
+                            Date: <input
+                                date="date"
+                                value={Q2Form.date}
+                                onChagne={updateQ2Form}
+                                />
+                        </label>
+                        </section>
+                    <button type="submit" style={styles.playButton}>Search</button>
+                </section>
+            </form>
+        );
     }
         
     function Q3Panel() {
-    
+        return (
+            <form onSubmit={handleUpdateQ3}>
+                <section style={styles.menuPanel} className="Q3-panel">
+                    <h2 style={styles.title}>Advanced Query 3</h2>
+                    <section style={{alignItems: 'flex-end', display: 'flex', flexDirection: 'column', gap: '8px'}}>
+                        <label>
+                            Category: <input
+                                cat="category"
+                                value={Q3Form}
+                                onChange={updateQ3Form}
+                                />
+                        </label>
+                        </section>
+                    <button type="submit" style={styles.playButton}>Search</button>
+                </section>
+            </form>
+        );
     }
     
     function Q4Panel() {
-    
+        return (
+            <form onSubmit={handleUpdateQ4}>
+                <section style={styles.menuPanel} className="Q4-panel">
+                    <h2 style={styles.title}>Advanced Query 4</h2>
+                    <section style={{alignItems: 'flex-end', display: 'flex', flexDirection: 'column', gap: '8px'}}>
+                        <label>
+                            Category: <input
+                                cat="category"
+                                value={Q4Form}
+                                onChange={updateQ4Form}
+                                />
+                        </label>
+                        </section>
+                    <button type="submit" style={styles.playButton}>Search</button>
+                </section>
+            </form>
+        );
     }
 
     function Q5Panel() {
-        
+        return (
+                <section style={styles.menuPanel} className="51-panel">
+                    <h2 style={styles.title}>Advanced Query 5</h2>
+                    <section style={{alignItems: 'flex-end', display: 'flex', flexDirection: 'column', gap: '8px'}}>
+                        </section>
+                    <button type="submit" style={styles.playButton}>Search</button>
+                </section>
+        );
     }
 
     function Q6Panel() {
-        
+        return (
+                <section style={styles.menuPanel} className="Q6-panel">
+                    <h2 style={styles.title}>Advanced Query 6</h2>
+                    <section style={{alignItems: 'flex-end', display: 'flex', flexDirection: 'column', gap: '8px'}}>
+                        </section>
+                    <button type="submit" style={styles.playButton}>Search</button>
+                </section>
+        );
     }
     
-    static AddCategoryPanel() {
+    function AddCategoryPanel() {
         const categoriesList = items.findCategoriesByProduct(pressedButtonID).join("\n");
         return (
             <form onSubmit={handleAddCat}>
@@ -1099,7 +1202,7 @@ function Form() {
         );
     }
     
-}
+
 
     function handleListItem(e) {
         e.preventDefault();
@@ -1110,7 +1213,7 @@ function Form() {
             .split(",")
             .map((category) => sanitizeInput(category.trim()))
             .filter(Boolean);
-        if (!title || !description || itemForm.price === '' || !Number.isFinite(price)) {
+        if(!title || !description || itemForm.price === '' || !Number.isFinite(price)) {
             console.log("cannot add item, one or more null input: ", itemForm);
             return;
         }
@@ -1255,5 +1358,24 @@ function Form() {
             userInput.phone
         );
         return createAccountSuccess;
+    }
+
+    function handleUpdateQ1(e) {
+        
+    }
+    function handleUpdateQ2(e) {
+        
+    }
+    function handleUpdateQ3(e) {
+        
+    }
+    function handleUpdateQ4(e) {
+        
+    }
+    function handleUpdateQ5(e) {
+        
+    }
+    function handleUpdateQ6(e) {
+        
     }
 }
