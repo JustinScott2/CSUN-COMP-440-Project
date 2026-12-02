@@ -340,19 +340,19 @@ function Form() {
     //#region dropdown menu functions
 
     const updateQ1Form = (event) => {
-        setQ1Form(event.target.value)
+        setQ1Form(event.target.value);
     }
     
     const updateQ2Form = (event) => {
-        setQ2Form(event.target.value)
+        setQ2Form(event.target.value);
     }
-    
-    const updateQ3Form = (event) => {
-        setQ3Form(event.target.value)
+
+        const updateQ3Form = (event) => {
+        setQ3Form(event.target.value);
     }
     
     const updateQ4Form = (event) => {
-        setQ4Form(event.target.value)
+        setQ4Form(event.target.value);
     }
     
     const [isOpen, setIsOpen] = React.useState(false);
@@ -880,28 +880,37 @@ function Form() {
                   //  <label for="cat">Category:</label><br>
                    // <input type="text" id="cat" name="cat"><br>
                 //</form>
-    function Q1Panel(e) {
-        //find way to print e as paragraph
+                        //<p1 styles={styles.subtitle}>{funcQ1().map(items => <li>{items}</li>}</p1>
+    function Q1Panel() {
+        let itemList = [];
+        try{
+        itemList = funcQ1().split(",").map(items => <li>{items}</li>);
+        } catch(error){
+            console.log(error);
+        }
         return (
             <form onSubmit={handleUpdateQ1}>
                 <section style={styles.menuPanel} className="Q1-panel">
+                <p1 style={styles.subtitle}>{itemList}</p1>
                     <h2 style={styles.title}>Advanced Query 1</h2>
                     <section style={{alignItems: 'flex-end', display: 'flex', flexDirection: 'column', gap: '8px'}}>
                         <label>
                             Category: <input
-                                cat="category"
+                                cat="cat"
                                 value={Q1Form.cat}
                                 onChange={updateQ1Form}
                                 />
                         </label>
                         </section>
-                        
-                    <button type="submit" style={styles.playButton}>Search</button>
+                        <button style={styles.playButton}onClick={() => {setActiveIndex(State.Q1)}}>Search</button>
+                    <button style={styles.playButton} onClick={() => {setActiveIndex(State.userPage)}}>Return</button>
                 </section>
             </form>
         );
     }
 
+    //let returnList = itemList.map(items=><li>{items}</li>);
+    // 
     function Q2Panel() {
         return (
             <form onSubmit={handleUpdateQ2}>
@@ -1105,7 +1114,6 @@ function Form() {
         );
     }
 
-    //TODO: needs to display all items
     function ViewItemsPanel() {
         const buttonList = popbuttionListWithItems();
         return (
@@ -1363,9 +1371,10 @@ function Form() {
     }
 
     function handleUpdateQ1(e) {
-        let itemList = items.findHighestPriceByCategory(e);
-        let returnList = itemList.map(items=><li>{items}</li>);
-        return returnList;
+    }
+    function funcQ1() {
+        if(Q1Form.cat==null){return ''}
+        return items.findHighestPriceByCategory(Q1Form.cat);
     }
     function handleUpdateQ2(e) {
         
