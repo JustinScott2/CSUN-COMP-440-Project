@@ -888,7 +888,7 @@ function Form() {
     function Q1Panel() {
         let itemList = [];
         try{
-        itemList = funcQ1().split(",").map(items => <li>{items}</li>);
+        itemList = funcQ1().map(items => <li>{items}</li>);
         } catch(error){
             console.log(error);
         }
