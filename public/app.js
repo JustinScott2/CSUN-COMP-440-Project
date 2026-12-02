@@ -19,9 +19,7 @@ let listItemInput = {
     //Other qualifiers are automatically assigned
 }
 
-const Q1Input = {
-    cat: ''
-}
+let itemList = [];
 
 // #region functions-tools
 //performs math operation on NNNpx format strings by unpacking the int, performing the operation, and repacking it.
@@ -283,6 +281,7 @@ function Form() {
     const [Q1Form, setQ1Form] = React.useState({
         cat: ''
     })
+    const [Q1Input, setQ1Input] = React.useState(null)
     const [Q2Form, setQ2Form] = React.useState({
         catX: '',
         catY: '',
@@ -344,7 +343,7 @@ function Form() {
     //#region dropdown menu functions
 
     const updateQ1Form = (event) => {
-        setQ1Form(event.target.value);
+        setQ1Form({ cat : event.target.value });
     }
     
     const updateQ2Form = (event) => {
@@ -886,28 +885,25 @@ function Form() {
                 //</form>
                         //<p1 styles={styles.subtitle}>{funcQ1().map(items => <li>{items}</li>}</p1>
     function Q1Panel() {
-        let itemList = [];
-        //try{
-        itemList = funcQ1().map(items => <li>{items}</li>);
-       // } catch(error){
-      //      console.log(error);
-       // }
+
+
+        const itemList = Q1Input === null ? null : Q1Input.length>0 ? Q1Input.map(product => (<li key={product.itemID}>{product.title} - Price: {product.price}</li>)) : <li>No items found</li>;
         return (
             <form onSubmit={handleUpdateQ1}>
                 <section style={styles.menuPanel} className="Q1-panel">
-                <p1 style={styles.subtitle}>{itemList}</p1>
+                    {itemList && <ul style={styles.subtitle}>{itemList}</ul>}
                     <h2 style={styles.title}>Advanced Query 1</h2>
                     <section style={{alignItems: 'flex-end', display: 'flex', flexDirection: 'column', gap: '8px'}}>
                         <label>
                             Category: <input
-                                cat="cat"
+                                name="cat"
                                 value={Q1Form.cat}
                                 onChange={updateQ1Form}
                                 />
                         </label>
                         </section>
-                        <button style={styles.playButton}onClick={() => {setActiveIndex(State.Q1)}}>Search</button>
-                    <button style={styles.playButton} onClick={() => {setActiveIndex(State.userPage)}}>Return</button>
+                        <button type="submit" style={styles.playButton}>Search</button>
+                    <button type="button" style={styles.playButton} onClick={() => {setActiveIndex(State.userPage)}}>Return</button>
                 </section>
             </form>
         );
@@ -1376,11 +1372,7 @@ function Form() {
 
     function handleUpdateQ1(e) {
         e.preventDefault();
-        Q1Input.cat=Q1Form.cat;
-    }
-    function funcQ1() {
-        //if(Q1Form.cat==null){return {''}}
-        return items.findHighestPriceByCategory(Q1Input.cat);
+        setQ1Input(items.findHighestPriceByCategory(Q1Form.cat.trim()));
     }
     function handleUpdateQ2(e) {
         
