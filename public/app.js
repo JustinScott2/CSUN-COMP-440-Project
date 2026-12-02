@@ -880,8 +880,8 @@ function Form() {
                   //  <label for="cat">Category:</label><br>
                    // <input type="text" id="cat" name="cat"><br>
                 //</form>
-    function Q1Panel() {
-        const mostExpensive = [];
+    function Q1Panel(e) {
+        //find way to print e as paragraph
         return (
             <form onSubmit={handleUpdateQ1}>
                 <section style={styles.menuPanel} className="Q1-panel">
@@ -895,6 +895,7 @@ function Form() {
                                 />
                         </label>
                         </section>
+                        
                     <button type="submit" style={styles.playButton}>Search</button>
                 </section>
             </form>
@@ -1152,6 +1153,7 @@ function Form() {
 
                     <button type="submit" style={styles.playButton}onClick={() => {handleRevSubmit()}}>Submit Review</button>
                 </section>
+                <button style={styles.playButton} onClick={() => {setActiveIndex(State.userPage)}}>Return</button>
             </form>
         );
     }
@@ -1361,7 +1363,9 @@ function Form() {
     }
 
     function handleUpdateQ1(e) {
-        
+        let itemList = items.findHighestPriceByCategory(e);
+        let returnList = itemList.map(items=><li>{items}</li>);
+        return returnList;
     }
     function handleUpdateQ2(e) {
         
