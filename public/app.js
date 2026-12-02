@@ -215,7 +215,14 @@ const State = {
     reviewItem: 13,
     viewReviews: 14,
     viewReview: 15,
-    failurePage: 16 //page in event of any type of error when viewing other pages
+    failurePage: 16, //page in event of any type of error when viewing other pages
+    viewAdvancedQueries: 17,
+    Q1: 18,
+    Q2: 19,
+    Q3: 20,
+    Q4: 21,
+    Q5: 22,
+    Q6: 23
 }
 
 //#region item functions
@@ -417,7 +424,7 @@ function Form() {
                 </React.Fragment>
             );
         break;
-                case State.viewItems:
+        case State.viewItems:
             content = (
                 <React.Fragment>
                 <ControlPanel></ControlPanel>
@@ -438,6 +445,14 @@ function Form() {
                 <React.Fragment>
                 <ControlPanel></ControlPanel>
                 <ViewReviewsPanel></ViewReviewsPanel>
+                </React.Fragment>
+            );
+        break;
+        case State.viewAdvancedQueries:
+            content = (
+                <React.Fragment>
+                <ControlPanel></ControlPanel>
+                <ViewAdvancedQueriesPanel></ViewAdvancedQueriesPanel>
                 </React.Fragment>
             );
         break;
@@ -489,6 +504,54 @@ function Form() {
                 </React.Fragment>
             );
         break;
+        case State.Q1:
+            content = (
+                <React.Fragment>
+                <ControlPanel></ControlPanel>
+                {Q1Panel()}
+                </React.Fragment>
+            );
+        break;
+        case State.Q2:
+            content = (
+                <React.Fragment>
+                <ControlPanel></ControlPanel>
+                {Q2Panel()}
+                </React.Fragment>
+            );
+        break;
+        case State.Q3:
+            content = (
+                <React.Fragment>
+                <ControlPanel></ControlPanel>
+                {Q3Panel()}
+                </React.Fragment>
+            );
+        break;
+        case State.Q4:
+            content = (
+                <React.Fragment>
+                <ControlPanel></ControlPanel>
+                {Q4Panel()}
+                </React.Fragment>
+            );
+        break;
+        case State.Q5:
+            content = (
+                <React.Fragment>
+                <ControlPanel></ControlPanel>
+                {Q5Panel()}
+                </React.Fragment>
+            );
+        break;
+        case State.Q6:
+            content = (
+                <React.Fragment>
+                <ControlPanel></ControlPanel>
+                {Q6Panel()}
+                </React.Fragment>
+            );
+        break;
         case State.failurePage:
             content = (
                 <React.Fragment>
@@ -508,10 +571,8 @@ function Form() {
     }
 
     return <div style={styles.appShell}>{content}</div>;
- 
-    //#region functions for the different states.
-
     //ControlPanel is the HTML for the control panel state, ie the options bar at the top.
+    
     function ControlPanel() {
         return (
             <section style={styles.optionsPanel} className="control-panel">
@@ -535,11 +596,11 @@ function Form() {
             </section>
         );
     }
-
-    //#region logging in portion
+        
     //MenuPanel is the HTML for the menu state
     function MenuPanel() {
         resetLoginText();
+        //<button style={styles.playButton} onClick={() => {setActiveIndex(State.testState1)}}>Button list test</button>
         return (
             <section style={styles.menuPanel} className="menu-panel">
 
@@ -549,11 +610,11 @@ function Form() {
 
                 <button style={styles.playButton} onClick={() => {setActiveIndex(State.createAccount)}}>create account</button>
 
-                <button style={styles.playButton} onClick={() => {setActiveIndex(State.testState1)}}>Button list test</button>
+                <button style={styles.playButton} onClick={() => {setActiveIndex(State.viewAdvancedQueries)}}>Advanced Queries</button>
             </section>
         );
     }
-
+    
     function LoginPanel() {
         return (
             <form onSubmit={handleSubmitLogin}>
@@ -584,7 +645,7 @@ function Form() {
             </form>
         );
     }
-
+    
     function LoggedInUserPanel() {
         return (
             //TODO make a better way of remembering the current user than using userinput.username, which is cleared on every form submission.
@@ -599,7 +660,7 @@ function Form() {
             </section>
         );
     }
-
+    
     function CreateAccountPanel() {
         return (                
             <form onSubmit={handleSubmitCreateAccount}>
@@ -686,12 +747,9 @@ function Form() {
                     <button type="submit" style={styles.playButton}>Create Account</button>
                 </section>
             </form> 
-
         );
     }
-    //#endregion
-
-    //#region items panels
+    
     function ListItemPanel() {
         return (
             <form onSubmit={handleListItem}>
@@ -740,30 +798,7 @@ function Form() {
                 </form>    
         );
     }
-
-    function handleListItem(e) {
-        e.preventDefault();
-        const title = sanitizeInput(itemForm.title);
-        const description = sanitizeInput(itemForm.description);
-        const price = Number(itemForm.price);
-        const categories = itemForm.categories
-            .split(",")
-            .map((category) => sanitizeInput(category.trim()))
-            .filter(Boolean);
-        if (!title || !description || itemForm.price === '' || !Number.isFinite(price)) {
-            console.log("cannot add item, one or more null input: ", itemForm);
-            return;
-        }
-
-        const addedItemID = items.addProduct(title, description, userInput.username, price, categories);
-        if (addedItemID === null) {
-            return;
-        }
-
-        setItemForm({ title: '', description: '', price: '', categories: '' });
-        setActiveIndex(State.userPage);
-    }
-
+    
     function UpdatePricePanel() {
         return (
             <form onSubmit={handleUpdatePrice}>
@@ -785,21 +820,62 @@ function Form() {
             </form>    
         );
     }
+    
+    function ViewAdvancedQueriesPanel() {
+        return (
+            <section style={styles.menuPanel} className="AdvancedQueries-panel">
 
-    function handleUpdatePrice(e) {
-        e.preventDefault();
+                <h2 style={styles.title}>Advanced Queries</h2>
 
-        const price = Number(updatePrice);
-        if (updatePrice === '' || !Number.isFinite(price)) {
-            console.log("cannot update price, NaN", updatePrice);
-            return;
-        }
-        items.updateProdPrice(pressedButtonID, price);
-        setNewPrice('');
-        setActiveIndex(State.userPage);
+                <button style={styles.playButton} onClick={() => {setActiveIndex(State.Q1)}}>Query 1</button>
+
+                <button style={styles.playButton} onClick={() => {setActiveIndex(State.Q2)}}>Query 2</button>
+
+                <button style={styles.playButton} onClick={() => {setActiveIndex(State.Q2)}}>Query 3</button>
+                
+                <button style={styles.playButton} onClick={() => {setActiveIndex(State.Q3)}}>Query 4</button>
+
+                <button style={styles.playButton} onClick={() => {setActiveIndex(State.Q4)}}>Query 5</button>
+
+                <button style={styles.playButton} onClick={() => {setActiveIndex(State.Q5)}}>Query 6</button>
+            </section>
+        );
     }
 
-    function AddCategoryPanel() {
+    //advanced queries
+                //<form>
+                  //  <label for="cat">Category:</label><br>
+                   // <input type="text" id="cat" name="cat"><br>
+                //</form>
+    function Q1Panel() {
+        const mostExpensive = [];
+        return (
+            <section style={styles.menuPanel} className="Q1-panel">
+                <h2 style={styles.title}>Advanced Query 1</h2>
+            </section>
+        );
+    }
+
+    function Q2Panel()
+    }
+        
+    function Q3Panel() {
+    
+    }
+    
+    function Q4Panel() {
+    
+    }
+
+    function Q5Panel() {
+        
+    }
+
+    function Q6Panel() {
+        
+    }
+    
+    static AddCategoryPanel() {
         const categoriesList = items.findCategoriesByProduct(pressedButtonID).join("\n");
         return (
             <form onSubmit={handleAddCat}>
@@ -819,14 +895,7 @@ function Form() {
             </form>    
         );
     }
-
-    function handleAddCat(e) {
-        e.preventDefault();
-        items.assignSingleCategoryToProduct(pressedButtonID, changeCat);
-        setNewCat('');
-        setActiveIndex(State.userPage);
-    }
-
+    
     function RemoveCategoryPanel() {
         const categoriesList = items.findCategoriesByProduct(pressedButtonID).join("\n");
         return (
@@ -847,15 +916,7 @@ function Form() {
             </form>    
         );
     }
-
-    function handleRemoveCat(e) {
-        e.preventDefault();
-        const tempCat = sanitizeInput(changeCat);
-        items.removeCatProdRelation(pressedButtonID, tempCat);
-        setNewCat('');
-        setActiveIndex(State.userPage);
-    }
-
+    
     function ViewItemPanel() {
         const localItem = items.getProductByID(pressedButtonID)
         const categoriesList = items.findCategoriesByProduct(pressedButtonID).join("\n");
@@ -883,7 +944,7 @@ function Form() {
             </section>
         );
     }
-
+    
     function ViewYourItemPanel() {
         let localItem = items.getProductByID(pressedButtonID)
         const categoriesList = items.findCategoriesByProduct(pressedButtonID).join("\n");
@@ -912,6 +973,7 @@ function Form() {
             </section>
         );
     }
+
     //TODO: item purchase tied to each item page
     function PurchaseItemPanel() {
         return (
@@ -939,10 +1001,7 @@ function Form() {
             </section>
         );
     }
-    //#endregion
     
-    
-    //#region reviews
     function ReviewItemPanel() {
         return (
             <form onSubmit={handleReview}>
@@ -978,6 +1037,115 @@ function Form() {
             </form>
         );
     }
+    
+    function ViewReviewPanel() {
+        let localReview = reviews.getReview(pressedButtonID, reviewForm.poster)
+        return (
+            <section style={styles.menuPanel} className="View-Review-panel">
+
+                <h2 style={styles.title}>{localReview.revTitle}</h2>
+
+                <p1 style={styles.subtitle}>{localReview.revText}</p1>
+
+                <p1 style={styles.subtitle}>Reviwer: {localReview.poster}</p1>
+
+                <p1 style={styles.subtitle}>Rating: {localReview.rating}</p1>
+
+                <p1 style={styles.subtitle}>Date Posted: {localReview.datePosted}</p1>
+
+                <button style={styles.playButton} onClick={() => {setActiveIndex(State.userPage)}}>Return</button>
+            </section>
+        );
+    }
+    
+    function ViewReviewsPanel() {
+        const revList = popRevList();
+        return (
+            <section style={styles.menuPanel} className="ViewReviews-panel">
+
+                <h2 style={styles.title}>Current Reviews</h2>
+                {revList.map((button) => (
+                    <button key={button.id} style={styles.playButton} onClick={button.onClick}>
+                        {button.label}
+                    </button>
+                ))}
+            </section>
+        );
+    }
+    
+    //TODO: this is just in case something goes wrong, probably not necessary
+    function FailurePanel() {
+        return (
+            <section style={styles.menuPanel} className="Failure-panel">
+
+            <h2 style={styles.title}>Something went wrong :/</h2>
+            <button style={styles.playButton} onClick={() => {setActiveIndex(State.menu)}}>Home</button>
+            </section>
+        );
+    }
+    
+}
+
+    function handleListItem(e) {
+        e.preventDefault();
+        const title = sanitizeInput(itemForm.title);
+        const description = sanitizeInput(itemForm.description);
+        const price = Number(itemForm.price);
+        const categories = itemForm.categories
+            .split(",")
+            .map((category) => sanitizeInput(category.trim()))
+            .filter(Boolean);
+        if (!title || !description || itemForm.price === '' || !Number.isFinite(price)) {
+            console.log("cannot add item, one or more null input: ", itemForm);
+            return;
+        }
+
+        const addedItemID = items.addProduct(title, description, userInput.username, price, categories);
+        if (addedItemID === null) {
+            return;
+        }
+
+        setItemForm({ title: '', description: '', price: '', categories: '' });
+        setActiveIndex(State.userPage);
+    }
+
+
+
+    function handleUpdatePrice(e) {
+        e.preventDefault();
+
+        const price = Number(updatePrice);
+        if (updatePrice === '' || !Number.isFinite(price)) {
+            console.log("cannot update price, NaN", updatePrice);
+            return;
+        }
+        items.updateProdPrice(pressedButtonID, price);
+        setNewPrice('');
+        setActiveIndex(State.userPage);
+    }
+
+
+    function handleAddCat(e) {
+        e.preventDefault();
+        items.assignSingleCategoryToProduct(pressedButtonID, changeCat);
+        setNewCat('');
+        setActiveIndex(State.userPage);
+    }
+
+
+    function handleRemoveCat(e) {
+        e.preventDefault();
+        const tempCat = sanitizeInput(changeCat);
+        items.removeCatProdRelation(pressedButtonID, tempCat);
+        setNewCat('');
+        setActiveIndex(State.userPage);
+    }
+
+
+    //#endregion
+    
+    
+    //#region reviews
 
     function handleReview(e){
         e.preventDefault();
@@ -999,52 +1167,9 @@ function Form() {
         setActiveIndex(State.userPage);}
     }
 
-    function ViewReviewPanel() {
-        let localReview = reviews.getReview(pressedButtonID, reviewForm.poster)
-        return (
-            <section style={styles.menuPanel} className="View-Review-panel">
 
-                <h2 style={styles.title}>{localReview.revTitle}</h2>
-
-                <p1 style={styles.subtitle}>{localReview.revText}</p1>
-
-                <p1 style={styles.subtitle}>Reviwer: {localReview.poster}</p1>
-
-                <p1 style={styles.subtitle}>Rating: {localReview.rating}</p1>
-
-                <p1 style={styles.subtitle}>Date Posted: {localReview.datePosted}</p1>
-
-                <button style={styles.playButton} onClick={() => {setActiveIndex(State.userPage)}}>Return</button>
-            </section>
-        );
-    }
-
-    function ViewReviewsPanel() {
-        const revList = popRevList();
-        return (
-            <section style={styles.menuPanel} className="ViewReviews-panel">
-
-                <h2 style={styles.title}>Current Reviews</h2>
-                {revList.map((button) => (
-                    <button key={button.id} style={styles.playButton} onClick={button.onClick}>
-                        {button.label}
-                    </button>
-                ))}
-            </section>
-        );
-    }
     //#endregion
 
-    //TODO: this is just in case something goes wrong, probably not necessary
-    function FailurePanel() {
-        return (
-            <section style={styles.menuPanel} className="Failure-panel">
-
-            <h2 style={styles.title}>Something went wrong :/</h2>
-            <button style={styles.playButton} onClick={() => {setActiveIndex(State.menu)}}>Home</button>
-            </section>
-        );
-    }
     function sanitizeInput(input) {
         const format = /[!@#$%^&*()_+-=[]{};':"\|,.<>\/?]+/;
         return input.replace(format, '');

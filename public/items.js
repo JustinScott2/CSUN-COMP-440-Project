@@ -232,9 +232,7 @@ class items {
         // The item has received at least one review
         // Every review for that item is either Excellent or Good
         const selectStmt = window.db.prepare(
-            'SELECT * FROM Products
-             WHERE username = ? AND itemID IN
-             (SELECT * FROM Reviews WHERE rating>=?)'
+            'SELECT * FROM Products WHERE username = ? AND itemID IN (SELECT * FROM Reviews WHERE rating>=?)'
         );
         selectStmt.bind([Username,Rating]);
         const products = [];
