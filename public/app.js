@@ -276,6 +276,21 @@ function Form() {
         revText: '',
         rating: ''
     })
+    const [Q1Form, setQ1Form] = React.useState({
+        cat: ''
+    })
+    const [Q2Form, setQ2Form] = React.useState({
+        catX: '',
+        catY: '',
+        date: ''
+    })
+    const [Q3Form, setQ3Form] = React.useState({
+        username: '',
+        rating: ''
+    })
+    const [Q4Form, setQ4Form] = React.useState({
+        date: ''
+    })
     const [updatePrice, setNewPrice] = React.useState('');
     const [changeCat, setNewCat] = React.useState('');
     //#endregion

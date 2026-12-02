@@ -59,7 +59,7 @@ class account {
         }
     }
     
-    static findUsersPostedTwice(Username, CatX, CatY, DatePosted) {
+    static findUsersPostedTwice(CatX, CatY, DatePosted) {
         // advanced query 2
         // find users who posted at least two different items on the same day
         // one item must belong to category X, and the other must belong to category Y
@@ -76,13 +76,12 @@ class account {
         return users;
     }
 
-    static findAllReviewers(Rating) {
+    static findAllReviewers() {
         // advanced query 5
         // Display all users who have submitted one or more reviews, and every review they have written is rated poor
         const selectStmt = window.db.prepare(
             'SELECT * FROM Users WHERE username IN (SELECT rating, COUNT(rating) as counter FROM Reviews GROUP BY counter, rating HAVING counter>=2 AND max(rating) = ?)'
         );
-        selectStmt.bind([Rating]);
         const users = [];
         while(selectStmt.step()){
             users.push(selectStmt.getAsObject());
@@ -91,15 +90,14 @@ class account {
         return users;
     }
 
-    static findNoNegativeReviews(Rating) {
+    static findNoNegativeReviews() {
         //maybe use joins?
         // advanced query 6
         // find all users whose posted items have never received a Poor review.
         // Items with no reviews should also satisfy this condition
         const selectStmt = window.db.prepare(
-            'SELECT * FROM Users WHERE username IN (SELECT * FROM Products WHERE itemID IN (SELECT * FROM Reviews GROUP BY itemID HAVING min(rating)=?))'
+            'SELECT * FROM Users WHERE username IN (SELECT * FROM Products WHERE itemID NOT IN (SELECT * FROM Reviews GROUP BY itemID HAVING max(rating)<=3))'
         )
-        selectStmt.bind([Rating]);
         const users = [];
         while(selectStmt.step()){
             users.push(selectStmt.getAsObject());
