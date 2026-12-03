@@ -984,7 +984,6 @@ function Form() {
                             Category: <input
                                 name="date"
                                 value={Q1Form.date}
-                                type="date"
                                 onChange={updateQ4Form}
                                 />
                         </label>
