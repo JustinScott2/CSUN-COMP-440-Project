@@ -210,6 +210,57 @@ class items {
         return categories;
     }
 
+    static findHighestPriceByCategory(category) {
+        // advanced query 1
+        // display the most expensive item(s) in each category
+        // if multiple items have the same highest price, display all of them
+        const selectStmt = window.db.prepare(
+            `SELECT p.* FROM Products p JOIN CategoryRelations cr ON cr.itemID = p.itemID WHERE cr.categoryName=? AND p.price IN (SELECT MAX(Price) FROM Products WHERE itemID IN (SELECT itemID FROM CategoryRelations WHERE categoryName = ?)) ORDER BY p.itemID`
+            //`SELECT * FROM CategoryRelations WHERE categoryName = ?`
+        );
+        selectStmt.bind([category, category]);
+        const products = [];
+        while (selectStmt.step()) {
+            products.push(selectStmt.getAsObject());
+        }
+        selectStmt.free();
+        return products;
+    }
+
+    static findAllUserItems(username) {
+        // advaned query 3
+        // Display all items posted by a specific user that satisfy the following conditions
+        // The item has received at least one review
+        // Every review for that item is either Excellent or Good
+        const selectStmt = window.db.prepare(
+            'SELECT * FROM Products WHERE seller = ? AND itemID IN (SELECT itemID FROM Reviews WHERE rating>=7)'
+        );
+        selectStmt.bind([username]);
+        const products = [];
+        while (selectStmt.step()) {
+            products.push(selectStmt.getAsObject());
+        }
+        selectStmt.free();
+        return products;
+    }
+    
+    static findUserMostListings(date) {
+        //TODO: function stuff
+        // advanced query 4
+        // Given a date entered by the user, display the user(s) who posted the largest number of items on that date.
+        // display all users if there is a tie
+        const selectStmt = window.db.prepare(
+            'SELECT u.* FROM Users u JOIN Products p ON p.seller = u.username WHERE p.datePosted = ? GROUP BY u.username HAVING COUNT(p.itemID) = (SELECT COUNT(*) FROM Products WHERE datePosted = ? GROUP BY seller ORDER BY COUNT(*) DESC LIMIT 1)'            
+        )
+        selectStmt.bind([date, date]);
+        const products = [];
+        while (selectStmt.step()) {
+            products.push(selectStmt.getAsObject());
+        }
+        selectStmt.free();
+        return products;
+    }
+
     //#endregion 
 }
 window.items = items;
