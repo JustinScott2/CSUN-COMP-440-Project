@@ -298,6 +298,12 @@ function Form() {
     const [Q4Form, setQ4Form] = React.useState({
         date: ''
     })
+    const [Q4Input, setQ4Input] = React.useState(null);
+
+    const [Q5Input, setQ5Input] = React.useState(null);
+
+    const [Q6Input, setQ6Input] = React.useState(null);
+    
     const [updatePrice, setNewPrice] = React.useState('');
     const [changeCat, setNewCat] = React.useState('');
     //#endregion
@@ -359,7 +365,7 @@ function Form() {
     }
     
     const updateQ4Form = (event) => {
-        setQ4Form(event.target.value);
+        setQ4Form({ date : event.target.value });
     }
     
     const [isOpen, setIsOpen] = React.useState(false);
@@ -889,8 +895,6 @@ function Form() {
                 //</form>
                         //<p1 styles={styles.subtitle}>{funcQ1().map(items => <li>{items}</li>}</p1>
     function Q1Panel() {
-
-
         const itemList = Q1Input === null ? null : Q1Input.length>0 ? Q1Input.map(product => (<li key={product.itemID}>{product.title} - Price: {product.price}</li>)) : <li>No items found</li>;
         return (
             <form onSubmit={handleUpdateQ1}>
@@ -967,46 +971,60 @@ function Form() {
             </form>
         );
     }
-    
+    //key={Q4user.username}>{Q4user.username}
     function Q4Panel() {
+        const Q4itemList = Q4Input === null ? null : Q4Input.length>0 ? Q4Input.map(Q4user => (<li key={Q4user.username}>{Q4user.username}</li>)) : <li>No items found</li>;
         return (
             <form onSubmit={handleUpdateQ4}>
                 <section style={styles.menuPanel} className="Q4-panel">
+                    {Q4itemList && <ul style={styles.subtitle}>{Q4itemList}</ul>}
                     <h2 style={styles.title}>Advanced Query 4</h2>
                     <section style={{alignItems: 'flex-end', display: 'flex', flexDirection: 'column', gap: '8px'}}>
                         <label>
                             Category: <input
-                                cat="category"
-                                value={Q4Form}
+                                name="date"
+                                value={Q1Form.date}
+                                type="date"
                                 onChange={updateQ4Form}
                                 />
                         </label>
                         </section>
-                    <button type="submit" style={styles.playButton}>Search</button>
+                        <button type="submit" style={styles.playButton}>Search</button>
+                    <button type="button" style={styles.playButton} onClick={() => {setActiveIndex(State.userPage)}}>Return</button>
                 </section>
             </form>
         );
     }
 
     function Q5Panel() {
+        const Q5userList = Q5Input === null ? null : Q5Input.length>0 ? Q5Input.map(Q5users => (<li key={Q5users.username}>{Q5users.username}</li>)) : <li>No items found</li>;
         return (
-                <section style={styles.menuPanel} className="51-panel">
+            <form onSubmit={handleUpdateQ5}>
+                <section style={styles.menuPanel} className="Q1-panel">
+                    {Q5userList && <ul style={styles.subtitle}>{Q5userList}</ul>}
                     <h2 style={styles.title}>Advanced Query 5</h2>
                     <section style={{alignItems: 'flex-end', display: 'flex', flexDirection: 'column', gap: '8px'}}>
                         </section>
-                    <button type="submit" style={styles.playButton}>Search</button>
+                        <button type="submit" style={styles.playButton}>Search</button>
+                    <button type="button" style={styles.playButton} onClick={() => {setActiveIndex(State.userPage)}}>Return</button>
                 </section>
+            </form>
         );
     }
 
     function Q6Panel() {
+        const Q6userList = Q6Input === null ? null : Q6Input.length>0 ? Q6Input.map(Q6users => (<li key={Q6users.username}>{Q6users.username}</li>)) : <li>No items found</li>;
         return (
-                <section style={styles.menuPanel} className="Q6-panel">
+            <form onSubmit={handleUpdateQ6}>
+                <section style={styles.menuPanel} className="Q1-panel">
+                    {Q6userList && <ul style={styles.subtitle}>{Q6userList}</ul>}
                     <h2 style={styles.title}>Advanced Query 6</h2>
                     <section style={{alignItems: 'flex-end', display: 'flex', flexDirection: 'column', gap: '8px'}}>
                         </section>
-                    <button type="submit" style={styles.playButton}>Search</button>
+                        <button type="submit" style={styles.playButton}>Search</button>
+                    <button type="button" style={styles.playButton} onClick={() => {setActiveIndex(State.userPage)}}>Return</button>
                 </section>
+            </form>
         );
     }
     
@@ -1389,12 +1407,15 @@ function Form() {
         setQ3Input(items.findAllUserItems(Q3Form.username.trim()));
     }
     function handleUpdateQ4(e) {
-        
+        e.preventDefault();
+        setQ4Input(items.findUserMostListings(Q4Form.date));
     }
     function handleUpdateQ5(e) {
-        
+        e.preventDefault();
+        setQ5Input(account.findAllReviewers());
     }
     function handleUpdateQ6(e) {
-        
+        e.preventDefault();
+        setQ6Input(account.findNoNegativeReviews());
     }
 }

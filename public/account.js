@@ -80,7 +80,7 @@ class account {
         // advanced query 5
         // Display all users who have submitted one or more reviews, and every review they have written is rated poor
         const selectStmt = window.db.prepare(
-            'SELECT * FROM Users WHERE username IN (SELECT rating, COUNT(rating) as counter FROM Reviews GROUP BY counter, rating HAVING counter>=2 AND max(rating) = ?)'
+            'SELECT * FROM Users WHERE username IN (SELECT username FROM(SELECT rating, COUNT(rating) as counter FROM Reviews GROUP BY counter, rating HAVING counter>=2 AND max(rating) = ?))'
         );
         const users = [];
         while(selectStmt.step()){
