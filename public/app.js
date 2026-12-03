@@ -285,10 +285,12 @@ function Form() {
     const [Q1Input, setQ1Input] = React.useState(null);
     
     const [Q2Form, setQ2Form] = React.useState({
-        catX: '',
-        catY: '',
-        date: ''
+        catx: '',
+        caty: '',
     })
+
+    const [Q2Input, setQ2Input] = React.useState(null);
+    
     const [Q3Form, setQ3Form] = React.useState({
         username: '',
     })
@@ -357,7 +359,13 @@ function Form() {
     }
     
     const updateQ2Form = (event) => {
-        setQ2Form(event.target.value);
+        const { name, value } = event.target;
+
+        setQ2Form((prev) => ({
+            ...prev,
+            [name]: value
+        }));
+       // setQ2Form({catx : event.target.value }, {caty : event.target.value});
     }
 
     const updateQ3Form = (event) => {
@@ -920,30 +928,28 @@ function Form() {
     //let returnList = itemList.map(items=><li>{items}</li>);
     // 
     function Q2Panel() {
+        const Q2itemList = Q2Input === null ? null : Q2Input.length>0 ? Q2Input.map(q2item => (<li key={q2item.username}>{q2item.username}</li>)) : <li>No items found</li>;
         return (
             <form onSubmit={handleUpdateQ2}>
                 <section style={styles.menuPanel} className="Q2-panel">
+                    {Q2itemList && <ul style={styles.subtitle}>{Q2itemList}</ul>}
                     <h2 style={styles.title}>Advanced Query 2</h2>
                     <section style={{alignItems: 'flex-end', display: 'flex', flexDirection: 'column', gap: '8px'}}>
                         <label>
                             Category A: <input
-                                name="catX"
-                                value={Q2Form.catX}
+                                name="catx"
+                                value={Q2Form.catx}
                                 onChange={updateQ2Form}
                                 />
                             Category B: <input
-                                name="catY"
-                                value={Q2Form.catY}
+                                name="caty"
+                                value={Q2Form.caty}
                                 onChange={updateQ2Form}
-                                />
-                            Date: <input
-                                date="date"
-                                value={Q2Form.date}
-                                onChagne={updateQ2Form}
                                 />
                         </label>
                         </section>
                     <button type="submit" style={styles.playButton}>Search</button>
+                    <button type="button" style={styles.playButton} onClick={() => {setActiveIndex(State.userPage)}}>Return</button>
                 </section>
             </form>
         );
@@ -981,7 +987,7 @@ function Form() {
                     <h2 style={styles.title}>Advanced Query 4</h2>
                     <section style={{alignItems: 'flex-end', display: 'flex', flexDirection: 'column', gap: '8px'}}>
                         <label>
-                            Category: <input
+                            Date (MM/DD/YYYY): <input
                                 name="date"
                                 value={Q1Form.date}
                                 onChange={updateQ4Form}
@@ -1399,7 +1405,8 @@ function Form() {
         setQ1Input(items.findHighestPriceByCategory(Q1Form.cat.trim()));
     }
     function handleUpdateQ2(e) {
-        
+        e.preventDefault();
+        setQ2Input(account.findUsersPostedTwice(Q2Form.catx, Q2Form.caty));
     }
     function handleUpdateQ3(e) {
         e.preventDefault();
